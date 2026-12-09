@@ -21,7 +21,7 @@ module.exports = [
   // ---- tray.js：运行中的智能体数量 ----
   [
     'dist/tray.js',
-    "(count > 0 ? `${count}` : 'No') +\n                    ' agent' +\n                    (count === 1 ? '' : 's') +\n                    ' running';",
+    "(count > 0 ? `${count}` : 'No') +\n        ' agent' +\n        (count === 1 ? '' : 's') +\n        ' running');",
     "(count > 0 ? `${count} 个智能体正在运行` : '没有正在运行的智能体');",
   ],
 
