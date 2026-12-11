@@ -30,6 +30,8 @@ try {
 const path = require('path');
 const crypto = require('crypto');
 const cp = require('child_process');
+const vm = require('node:vm');
+const { wrap } = require('node:module');
 
 const HERE = __dirname;
 const MARKER = 'dist/zh-cn-patch.json';
@@ -313,13 +315,16 @@ function applyPatch(asar) {
   const addon = buildPreloadAddon();
   const theme = config.theme ? buildThemeAddon() : null;
   text.set('dist/preload.js', preload + '\n\n// ==== Antigravity zh-CN patch ====\n' + addon.code + '\n' + (theme ? '\n' + theme.code : ''));
+  text.set(HOOK, buildHook());
 
   for (const [p, s] of text) {
     if (s === null) continue;
     const buf = Buffer.from(s, 'utf8');
-    if (!buf.equals(asar.files.get(p))) {
+    const original = asar.files.get(p);
+    if (!original || !buf.equals(original)) {
+      if (p.endsWith('.js')) new vm.Script(wrap(s), { filename: p });
       asar.files.set(p, buf);
-      getEntry(asar.header, p, false)._changed = true;
+      getEntry(asar.header, p, !original)._changed = true;
     }
   }
 
@@ -327,7 +332,6 @@ function applyPatch(asar) {
     getEntry(asar.header, p, true)._changed = true;
     asar.files.set(p, buf);
   };
-  addFile(HOOK, Buffer.from(buildHook(), 'utf8'));
   const pkg = JSON.parse(asar.files.get('package.json').toString('utf8'));
   const markerData = {
     patch: PATCH_VERSION,
