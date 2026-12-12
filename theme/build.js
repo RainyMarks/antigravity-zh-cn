@@ -62,7 +62,7 @@ function buildPaletteCss(themes) {
   for (const t of themes) {
     const { tokens, fx, syntax } = deriveTokens(t);
     const sel = `:root[data-agzh-theme="${t.id}"]`;
-    const own = { ...fx[0], '--agzh-grain': `var(--agzh-grain-${t.mode})` };
+    const own = fx[0];
     out.push(`/* ${t.label}（${t.mode === 'dark' ? '深色' : '浅色'}） */`);
     out.push(`${sel}{${declarations(tokens[0], true)};${declarations(own, false)}}`);
     const strongHost = changed(tokens[0], tokens[1]);
@@ -96,8 +96,7 @@ function summarize(theme) {
       sidebar: t['--sidebar'],
       foreground: t['--foreground'],
       primary: t['--primary'],
-      glow: fx[0]['--agzh-stage-1'],
-      glow2: fx[0]['--agzh-stage-2'],
+      accent: fx[0]['--agzh-accent-2'],
     },
   };
 }

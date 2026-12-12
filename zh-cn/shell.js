@@ -3,6 +3,7 @@
 module.exports = [
   // ---- main.js：托盘、对话框 ----
   ['dist/main.js', "showErrorBox('Binary not found', msg)", "showErrorBox('找不到程序文件', msg)"],
+  ['dist/main.js', 'language_server binary not found at:\\n${languageServer_1.LS_BINARY}\\n\\nPlease build set a valid location.', '在以下位置找不到 language_server：\\n${languageServer_1.LS_BINARY}\\n\\n请检查程序路径。'],
   ['dist/main.js', "title: 'WSL distro not found',", "title: '找不到 WSL 发行版',"],
   ['dist/main.js', 'message: `The WSL distro "${WSL_DISTRO}" is no longer installed.`,', 'message: `WSL 发行版“${WSL_DISTRO}”已不再安装。`,'],
   ['dist/main.js', "detail: 'Antigravity opened on Windows instead.',", "detail: '已改为在 Windows 上打开 Antigravity。',"],
@@ -28,6 +29,10 @@ module.exports = [
   // ---- menu.js：应用菜单 / WSL ----
   ['dist/menu.js', "label: 'New Window',", "label: '新建窗口',"],
   ['dist/menu.js', "label: 'Docs',", "label: '文档',"],
+  ['dist/menu.js', "label: item.label || 'Actual Size',", "label: '实际大小',"],
+  ['dist/menu.js', "label: item.label || 'Zoom In',", "label: '放大',"],
+  ['dist/menu.js', "label: item.label || 'Zoom Out',", "label: '缩小',"],
+  ['dist/menu.js', "label: item.label || 'Toggle Developer Tools',", "label: '切换开发者工具',"],
   ['dist/menu.js', "return { label: 'Connect to WSL', submenu };", "return { label: '连接到 WSL', submenu };"],
   ['dist/menu.js', "return { label: 'Reopen Locally', click:", "return { label: '在本地重新打开', click:"],
 
@@ -45,6 +50,7 @@ module.exports = [
   ['dist/ipcHandlers.js', "message: 'Folder is on the Windows filesystem',", "message: '该文件夹位于 Windows 文件系统中',"],
   ['dist/ipcHandlers.js', "title: 'Open workspace',", "title: '打开工作区',"],
   ['dist/ipcHandlers.js', "title: 'Open workspaces',", "title: '打开多个工作区',"],
+  ['dist/ipcHandlers.js', "title: 'Select Download Folder',", "title: '选择下载文件夹',"],
 
   // ---- wsl.js ----
   ['dist/wsl.js', 'error: `This folder belongs to the WSL distro "${unc[1]}", but this window is connected to "${distro}".`,', 'error: `该文件夹属于 WSL 发行版“${unc[1]}”，但当前窗口连接的是“${distro}”。`,'],
@@ -71,7 +77,8 @@ module.exports = [
   ['dist/ideInstall/wizardHtml.js', '<span>Download the Antigravity IDE</span>', '<span>下载 Antigravity IDE</span>'],
   ['dist/ideInstall/wizardHtml.js', '<button class="btn-primary" id="btn-skip">Explore the new Antigravity</button>', '<button class="btn-primary" id="btn-skip">探索全新的 Antigravity</button>'],
 
-  // ---- preload.js：右键菜单与系统通知走翻译 ----
+  // ---- preload.js：连接错误、右键菜单与系统通知 ----
+  ['dist/preload.js', "Couldn't connect to the SSH host. See the app log.", '无法连接到 SSH 主机。请查看应用日志。'],
   [
     'dist/preload.js',
     "showContextMenu: (items) => electron_1.ipcRenderer.invoke('window:show-context-menu', items),",

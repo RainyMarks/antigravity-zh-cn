@@ -56,6 +56,14 @@
 /* ---- 切换配色时整页淡入淡出（View Transitions：只截图一次，与页面复杂度无关）---- */
 :root[data-agzh-switching]::view-transition-old(root),
 :root[data-agzh-switching]::view-transition-new(root) {
-  animation-duration: 0.28s;
+  animation-duration: 0.18s;
   animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-agzh-theme] > body[data-agy-theme] {
+  scrollbar-color: color-mix(in srgb, var(--muted-foreground) 45%, transparent) transparent;
+}
+:root[data-agzh-theme] > body[data-agy-theme] ::selection {
+  color: var(--foreground);
+  background-color: var(--editor-selection-background);
 }

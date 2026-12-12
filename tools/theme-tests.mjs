@@ -102,6 +102,9 @@ export async function runThemeTests(fail) {
       min(tok['--secondary-foreground'], level ? 10 : 7);
       min(tok['--muted-foreground'], level ? 6.5 : 4.5);
       min(tok['--placeholder'], level ? 4.5 : 3);
+      const controls = { ...surfaces, raised: tok['--onyx-raised'], selected: tok['--onyx-selected'] };
+      min(tok['--placeholder'], level ? 6 : 4.5, controls);
+      min(tok['--muted-foreground'], level ? 7 : 5, controls);
       min(tok['--primary-foreground'], 4.5, { primary: tok['--primary'] });
       min(tok['--primary'], 3, { background: bg });
       for (const k of ['--link', '--success', '--warning', '--error']) min(tok[k], 4.5, { background: bg });
@@ -125,8 +128,15 @@ export async function runThemeTests(fail) {
       zone('stage', ['--agzh-stage-1', '--agzh-stage-2'], { background: bg }, { fg: level ? 10 : 7, secondary: 4.5, muted: 3 });
       // Tinted selected rows and user bubbles: titles and the user's own message.
       zone('tint', ['--agzh-tint'], { card: tok['--card'], 'selected row': tok['--onyx-selected'] }, { fg: level ? 10 : 7, secondary: 4.5 });
+      zone('selected row metadata', ['--agzh-tint', '--agzh-tint-end'], { selected: tok['--onyx-selected'] }, { muted: level ? 6.5 : 4.5 });
       // Sheen on cards: anything can sit on a card.
       zone('sheen', ['--agzh-sheen'], { card: tok['--card'] }, { fg: 7, secondary: level ? 10 : 7, muted: level ? 6.5 : 4.5, placeholder: level ? 4.5 : 3 });
+      zone('card input', ['--agzh-sheen'], { card: tok['--card'] }, { placeholder: level ? 6 : 4.5 });
+      const codeSurface = C.format(C.over(tok['--secondary'], bg));
+      for (const [key, color] of Object.entries(syntax)) {
+        if (key === '--syntax-default-fg') continue;
+        min(color, 4.5, { [key]: codeSurface });
+      }
       // Send button: its icon stays readable along the whole gradient (sRGB interpolation, sampled).
       for (let i = 0; i <= 10; i++) {
         const stop = C.format(C.mix(f['--agzh-accent-2'], tok['--primary'], i / 10));
@@ -265,6 +275,12 @@ export async function runThemeTests(fail) {
     dom.flush();
     api.update({ fx: false });
     expect(html().getAttribute('data-agzh-theme') === 'moyu' && !html().hasAttribute('data-agzh-fx'), 'the skin can be turned off');
+    api.update({ dark: null, light: null });
+    let activeMode;
+    api.onChange(() => { activeMode = api.currentMode(); });
+    dom.document.body.classList.toggle('dark', false);
+    dom.flush();
+    expect(activeMode === 'light', 'the active mode badge follows a switch between two native presets');
   }
 
   // ---- first run: default palettes, then a one-time introduction (real panel) ----------

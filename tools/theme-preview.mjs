@@ -103,12 +103,12 @@ const MOCK_CSS = `
   .pv-shell { display: grid; grid-template-columns: 252px minmax(0, 1fr); height: 100vh; }
   .pv-sidebar { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; color: var(--secondary-foreground); min-width: 0; }
   .pv-brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 12px; color: var(--foreground); font-weight: 550; }
-  .pv-logo { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--primary), color-mix(in srgb, var(--primary) 40%, var(--foreground))); }
-  .pv-row { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 10px; cursor: default; }
+  .pv-logo { width: 22px; height: 22px; color: var(--primary); }
+  .pv-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: default; }
   .pv-row:hover { background-color: var(--sidebar-muted); color: var(--foreground); }
   .pv-row[data-selected="true"] { color: var(--foreground); }
   .pv-new { margin: 4px 0 8px; background-color: var(--sidebar-secondary); color: var(--foreground); font-weight: 450; }
-  .pv-ic { width: 14px; height: 14px; flex: none; border-radius: 4px; border: 1.5px solid currentColor; opacity: .75; }
+  .pv-ic { width: 17px; height: 17px; flex: none; opacity: .85; }
   .pv-group { margin: 14px 10px 4px; font-size: 12px; color: var(--muted-foreground); }
   .pv-time { margin-left: auto; font-size: 11px; color: var(--muted-foreground); }
   .pv-spacer { flex: 1; }
@@ -157,7 +157,7 @@ const MOCK_CSS = `
   .pv-menu .agy-overlay-item { padding: 6px 10px; border-radius: 6px; } .pv-menu .agy-overlay-item:hover { background-color: var(--secondary); }
   .pv-menu .agy-overlay-item span { color: var(--muted-foreground); font-size: 12px; margin-left: 6px; }
   body:not(.pv-show-menu) .pv-menu { display: none; }
-  .pv-settings { position: fixed; inset: 0 0 0 auto; width: 520px; overflow: auto; padding: 24px 28px; background-color: var(--background);
+  .pv-settings { position: fixed; inset: 0 0 0 auto; width: min(530px, 100%); overflow: auto; padding: 24px clamp(14px, 4vw, 28px); background-color: var(--background);
     box-shadow: -1px 0 0 var(--border); display: none; z-index: 30; }
   body.pv-show-settings .pv-settings { display: block; }
   .pv-settings h2 { font-size: 18px; font-weight: 550; margin: 0 0 18px; }
@@ -167,7 +167,19 @@ const MOCK_CSS = `
   .pv-dev { position: fixed; left: 12px; bottom: 12px; z-index: 40; display: flex; flex-wrap: wrap; gap: 6px; padding: 6px; border-radius: 16px;
     max-width: 236px; background-color: var(--card); box-shadow: 0 0 0 1px var(--card-border), var(--glass-shadow); font-size: 12px; }
   .pv-dev button { border: 0; border-radius: 999px; padding: 5px 10px; background-color: var(--secondary); color: var(--foreground); font: inherit; cursor: pointer; }
+  @media (max-width: 780px) {
+    .pv-shell { grid-template-columns: minmax(0, 1fr); }
+    .pv-sidebar { display: none; }
+    .pv-dev { top: 2px; bottom: auto; left: 0; right: 0; max-width: 100%; overflow: auto; flex-wrap: nowrap; white-space: nowrap; }
+    .pv-settings { padding-top: 56px; }
+    .pv-suggest { font-size: 12px; }
+    .pv-tips { grid-template-columns: 1fr; }
+    .pv-tip + .pv-tip { display: none; }
+    .pv-bar { flex-wrap: wrap; }
+  }
 `;
+
+const glyph = (path, cls = 'pv-ic') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
 
 const COMPOSER = `
 <div class="surface-composer relative flex flex-col p-px rounded-2xl bg-card-border">
@@ -182,18 +194,17 @@ const COMPOSER = `
 const MOCK_HTML = `
 <div class="agy-shell pv-shell">
   <aside class="pv-sidebar">
-    <div class="pv-brand"><span class="pv-logo"></span>Antigravity</div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row pv-new" data-pv-act="home"><span class="pv-ic"></span>新建对话</div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row"><span class="pv-ic"></span>对话历史</div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row"><span class="pv-ic"></span>自动化</div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row"><span class="pv-ic"></span>自定义</div>
+    <div class="pv-brand">${glyph('M2 19C8 18 7 4 12 4s4 14 10 15M5 17c5-2 5-7 7-7s2 5 7 7', 'pv-logo')}Antigravity</div>
+    <div class="agy-sidebar-row group relative flex w-full items-center pv-row pv-new" data-pv-act="home">${glyph('M4 12h16M12 4v16')}新建对话</div>
+    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="conv">${glyph('M3 11a9 9 0 1 1 2 7M3 5v6h6M12 8v5l3 2')}对话历史</div>
+    <div class="agy-sidebar-row group relative flex w-full items-center pv-row">${glyph('M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l4 2')}自动化</div>
+    <div class="agy-sidebar-row group relative flex w-full items-center pv-row">${glyph('M9 7V5q0-1 1-1h4q1 0 1 1v2M3 7h18v13H3zM3 12h18M8 10v4M16 10v4')}自定义</div>
     <div class="pv-group">项目 · lumen-api</div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-selected="true" data-pv-act="conv"><span class="pv-ic"></span>重构登录流程<span class="pv-time">2 分钟</span></div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="conv"><span class="pv-ic"></span>修复 CI 中的单元测试<span class="pv-time">1 小时</span></div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="conv"><span class="pv-ic"></span>为 API 增加分页<span class="pv-time">3 天</span></div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="conv"><span class="pv-ic"></span>Dockerfile 体积优化<span class="pv-time">2 周</span></div>
+    ${[['重构登录流程','2 分钟'], ['修复 CI 中的单元测试','1 小时'], ['为 API 增加分页','3 天'], ['Dockerfile 体积优化','2 周']]
+      .map(([title, age], i) => `<div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-selected="${i === 0}" data-pv-act="conv">
+        ${glyph('M6 4h12q3 0 3 3v8q0 3-3 3H9l-5 3v-4q-1-1-1-2V7q0-3 3-3Z')}${title}<span class="pv-time">${age}</span></div>`).join('')}
     <div class="pv-spacer"></div>
-    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="settings"><span class="pv-ic"></span>设置</div>
+    <div class="agy-sidebar-row group relative flex w-full items-center pv-row" data-pv-act="settings">${glyph('M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0')}设置</div>
   </aside>
   <div class="agy-inset-shell pv-inset">
     <div class="agy-sheet browser-hole-ancestor relative z-0 flex-1 flex min-w-0 min-h-0 overflow-x-clip pv-sheet" data-sheet-inset>
@@ -309,8 +320,15 @@ const DEV_JS = `
   const host = window.__previewHost;
   let mode = localStorage.getItem('agzh-preview-mode') || 'dark';
   host.applyHost(mode);
-  document.body.dataset.pvView = localStorage.getItem('agzh-preview-view') || 'home';
-  const setView = (v) => { document.body.dataset.pvView = v; localStorage.setItem('agzh-preview-view', v); };
+  const setView = (v) => {
+    document.body.dataset.pvView = v;
+    document.querySelector('.pv-home').classList.toggle('agy-home', v === 'home');
+    document.querySelector('.pv-header b').textContent = v === 'home' ? '新建对话' : '重构登录流程';
+    document.querySelector('.pv-new').dataset.selected = String(v === 'home');
+    document.querySelector('.pv-group + .pv-row').dataset.selected = String(v === 'conv');
+    localStorage.setItem('agzh-preview-view', v);
+  };
+  setView(localStorage.getItem('agzh-preview-view') || 'home');
   document.addEventListener('click', (e) => {
     const act = e.target.closest('[data-pv-act]')?.dataset.pvAct;
     if (act === 'settings') document.body.classList.toggle('pv-show-settings');
@@ -328,6 +346,7 @@ const html = `<!doctype html>
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Antigravity 汉化补丁 · 外观主题预览</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ROND,opsz,slnt,wdth,wght@0..100,6..144,-10..0,92..100,100..1000&display=swap">
 <style>${FALLBACK_CSS}</style>

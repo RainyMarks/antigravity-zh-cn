@@ -82,7 +82,8 @@ npm install          # 仅 tools/extract.mjs 需要 acorn
    npm run theme:preview    # 可选：在 http://127.0.0.1:4791/ 预览配色
    ```
 
-   有缺失项时按 [THEME.md](THEME.md) 的「Antigravity 更新后」一节处理。
+   使用隔离副本时，运行 `npm run theme:audit -- "目标安装目录"`。脚本会核对该目录下的 `resources/app.asar` 与界面资源版本。
+   缺失项的排查见 [THEME.md](THEME.md) 的「Antigravity 更新后」。样式变化时检查深浅色、高对比度、窄窗口和 `Ctrl+Alt+T` 面板。
 
 7. **本地验证**：双击 `安装汉化.cmd`（会把当前工作区的文件安装到 `%LOCALAPPDATA%\antigravity-zh-cn`），启动 Antigravity 查看效果。
 

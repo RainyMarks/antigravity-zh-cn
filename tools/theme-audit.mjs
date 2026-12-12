@@ -26,7 +26,22 @@ const ui = web.join('\n');
 const appDir = process.argv[2] || path.join(process.env.LOCALAPPDATA || '', 'Programs', 'antigravity');
 let asar = path.join(appDir, 'resources', 'app.asar');
 if (fs.existsSync(asar + '.zh-cn-backup')) asar += '.zh-cn-backup';
-const shell = fs.existsSync(asar) ? fs.readFileSync(asar).toString('latin1') : null;
+if (!fs.existsSync(asar)) {
+  console.error(`Missing Electron shell: ${asar}. Pass the target Antigravity directory.`);
+  process.exit(1);
+}
+// 只读包内 package.json，防止新版 UI 和旧版外壳混用。
+const bytes = fs.readFileSync(asar);
+const shell = bytes.toString('latin1');
+const header = JSON.parse(bytes.toString('utf8', 16, 16 + bytes.readUInt32LE(12)));
+const pkg = header.files['package.json'];
+const offset = 8 + bytes.readUInt32LE(4) + Number(pkg.offset);
+const shellVersion = JSON.parse(bytes.toString('utf8', offset, offset + pkg.size)).version;
+const version = read(path.join(WORK, 'app-version.txt'))?.trim();
+if (!version || shellVersion !== version) {
+  console.error(`Version mismatch: UI ${version || '?'}, Electron ${shellVersion}. Fetch the matching bundle.`);
+  process.exit(1);
+}
 
 const theme = loadThemes()[0];
 const { tokens, syntax } = deriveTokens(theme);
@@ -73,15 +88,10 @@ const checks = [
 
 let missing = 0;
 for (const [kind, needle, haystack] of checks) {
-  if (haystack === null) {
-    console.log(`?  ${kind.padEnd(16)} ${needle}  (app.asar not found in ${appDir})`);
-    continue;
-  }
   if (!haystack.includes(needle)) {
     missing++;
     console.log(`✗  ${kind.padEnd(16)} ${needle}`);
   }
 }
-const version = read(path.join(WORK, 'app-version.txt'));
 console.log(missing ? `${missing} missing (Antigravity ${version || '?'})` : `OK - ${checks.length} checks (Antigravity ${version || '?'})`);
 process.exit(missing ? 1 : 0);

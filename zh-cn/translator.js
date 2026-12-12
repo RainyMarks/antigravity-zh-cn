@@ -2,7 +2,7 @@
 //
 // 运行在 preload 的隔离环境（isolated world）里，通过 MutationObserver 监听 DOM：
 //   * 文本节点：去掉首尾空白后与词典「整段精确匹配」才替换，避免误翻用户内容；
-//   * 属性：title / placeholder / aria-label / data-tooltip-content；
+//   * 标签、提示、输入框占位和辅助功能属性；
 //   * 跳过代码块、编辑器、终端、Markdown 渲染区（智能体回复正文）等区域。
 // 此外还翻译原生右键菜单、系统通知，以及页面里的 confirm/alert 对话框。
 /* eslint-disable */
@@ -29,6 +29,9 @@
 
   // 动态文本的手写规则（优先于模板）。
   const PATTERNS = [
+    [/^(\d+)d (\d+)h$/, (_, d, h) => d + ' 天 ' + h + ' 小时'],
+    [/^(\d+)h (\d+)m$/, (_, h, m) => h + ' 小时 ' + m + ' 分钟'],
+    [/^<1m$/, () => '不到 1 分钟'],
     [/^(\d+)(s|m|h|d|w|mo|y)$/, (_, n, u) => n + ' ' + UNIT[u]],
     [/^(\d+)(s|m|h|d|w|mo|y) ago$/, (_, n, u) => n + ' ' + UNIT[u] + '前'],
     [/^(\d+)(s|m|h|d|w|mo|y) left$/, (_, n, u) => '剩余 ' + n + ' ' + UNIT[u]],
@@ -44,6 +47,10 @@
     [/^Step (\d+)$/, (_, n) => '第 ' + n + ' 步'],
     [/^(\d+) steps?$/, (_, n) => n + ' 个步骤'],
     [/^(\d+) agents? running$/, (_, n) => n + ' 个智能体正在运行'],
+    [/^(\d+) subagents?$/, (_, n) => n + ' 个子智能体'],
+    [/^(\d+) tasks?$/, (_, n) => n + ' 个任务'],
+    [/^(\d+) messages?$/, (_, n) => n + ' 条消息'],
+    [/^(\d+) models? selected$/, (_, n) => '已选择 ' + n + ' 个模型'],
     [/^(\d+) conversations?$/, (_, n) => n + ' 个对话'],
     [/^(\d+) results?$/, (_, n) => n + ' 个结果'],
     [/^(\d+) comments?$/, (_, n) => n + ' 条评论'],
@@ -66,17 +73,30 @@
 
   const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const tpls = [];
+  // 用户输入、项目名、标签页名等要逐字保留，即使恰好是词典里的英文。
+  const literalArgs = new Set([
+    'Accept invitation to {0}', 'Decline invitation to {0}', '{0}, review project invitations',
+    'Rewind to before {0}', 'Reorder: {0}', 'Cancel sending message: {0}', 'Send now: {0}',
+    'Edit: {0}', 'Delete: {0}', 'Message {0}', 'Topic: {0}', 'Mute {0}', 'Unmute {0}',
+    'Project: {0}', 'Model: {0}', 'Thinking effort for {0}', 'Checked out in {0}',
+    'Welcome back, {0}. Where should we pick up?', "Good to see you, {0}. What's next?",
+    'Hey {0}, what should we build today?', 'Hey {0}!', 'Delete side question: {0}', 'Edit side question title: {0}',
+    'Your quota for {0} resets at {1}.', 'Your quota for {0} resets on {1}.',
+    'Your quota for {0} will reset on {1}. Switch to another available model to continue.',
+  ]);
   for (const [en, zh] of TEMPLATES) {
     if (!zh || zh === en) continue;
     const parts = norm(en).split(/(\{\d+\})/);
     let re = '^';
     let lit = '';
     const order = [];
+    const suffixes = new Set();
     parts.forEach((p, i) => {
       const m = /^\{(\d+)\}$/.exec(p);
       if (m) {
         // 紧跟在字母后的占位符一般是英文复数后缀 "s"，允许为空。
         const glued = i > 0 && /[A-Za-z]$/.test(parts[i - 1]);
+        if (glued) suffixes.add(order.length);
         re += glued ? '(.*?)' : '(.+?)';
         order.push(+m[1]);
       } else {
@@ -86,7 +106,7 @@
     });
     if (lit.replace(/[^A-Za-z]/g, '').length < 3) continue;
     try {
-      tpls.push({ re: new RegExp(re + '$', 's'), lit, order, zh });
+      tpls.push({ re: new RegExp(re + '$', 's'), lit, order, zh, suffixes, literal: literalArgs.has(en) });
     } catch (e) {}
   }
   // 字面量更长（更具体）的模板优先。
@@ -114,7 +134,8 @@
             const k = tp.order.indexOf(+i);
             if (k < 0) return all;
             const v = m[k + 1];
-            if (v === 's' || v === 'es') return ''; // 英文复数后缀
+            if (tp.literal) return v;
+            if (tp.suffixes.has(k) && /^(?:s|es| is|s are)$/.test(v)) return '';
             const nv = norm(v);
             return nv.length < t.length ? translateCore(nv) ?? v : v;
           });
@@ -172,15 +193,30 @@
   // ---------------------------------------------------------------------------
   // DOM
   // ---------------------------------------------------------------------------
+  const USER_CONTENT = [
+    '[data-testid="user-message-content"]', '[data-testid="file-title-name"]',
+    '[data-testid="project-header-name"]', '[data-testid="project-header-machine"]',
+    '[data-testid="sidebar-agent-hover-card-title"]',
+    '[data-cascade-id][data-testid^="conversation-row-"] .truncate.text-left',
+    '[data-testid="webview-download-filename"]', '[data-testid="vcs-commit-message"]',
+    '.markdown-body', '.md-divider-spacing', '.monaco-editor', '.cm-editor', '.xterm',
+    '.notranslate', '[translate="no"]',
+  ].join(',');
   const SKIP_TEXT = [
     'pre', 'code', 'kbd', 'samp', 'textarea', 'script', 'style', 'noscript', 'svg', 'math', 'webview', 'iframe',
     '[contenteditable=""]', '[contenteditable="true"]', '[contenteditable="plaintext-only"]', '[data-lexical-editor]',
-    '.md-divider-spacing', '.markdown-body', '.monaco-editor', '.xterm', '.cm-editor', '.katex', '.font-mono',
-    '.notranslate', '[translate="no"]',
+    USER_CONTENT, '.katex', '.font-mono',
   ].join(',');
-  const SKIP_ATTR = '.md-divider-spacing,.monaco-editor,.xterm,.cm-editor,.notranslate,[translate="no"]';
-  const ATTRS = ['title', 'placeholder', 'aria-label', 'data-tooltip-content'];
+  const SKIP_ATTR = USER_CONTENT + ',pre,code,kbd,samp';
+  const ATTRS = ['title', 'placeholder', 'aria-label', 'aria-description', 'aria-placeholder', 'data-tooltip-content', 'data-tooltip'];
   const ATTR_SEL = ATTRS.map((a) => '[' + a + ']').join(',');
+  const NAME_ATTRS = ['data-project-name', 'data-project-label', 'data-model-label', 'data-worktree-name'];
+  const NAME_SELECTOR = NAME_ATTRS.map((a) => '[' + a + ']').join(',');
+
+  function isName(el, value) {
+    const owner = el.closest(NAME_SELECTOR);
+    return owner && NAME_ATTRS.some((a) => owner.getAttribute(a) === value.trim());
+  }
 
   const done = new WeakMap(); // 节点 -> 我们最后写入的值，避免重复处理
 
@@ -188,7 +224,7 @@
     const v = node.nodeValue;
     if (done.get(node) === v) return;
     const p = node.parentElement;
-    if (!p || p.closest(SKIP_TEXT)) return;
+    if (!p || !/[a-z]/i.test(v) || p.closest(SKIP_TEXT) || isName(p, v)) return;
     const zh = translate(v, p);
     if (zh !== null && zh !== v) {
       done.set(node, zh);
@@ -203,6 +239,7 @@
       if (!v) continue;
       if (skip === undefined) skip = !!el.closest(SKIP_ATTR);
       if (skip) return;
+      if (isName(el, v)) continue;
       const zh = translate(v, el);
       if (zh !== null && zh !== v) el.setAttribute(a, zh);
     }
@@ -235,6 +272,7 @@
     while ((n = w.nextNode())) doText(n);
     // 开放的 shadow root
     if (root.querySelectorAll) {
+      if (root.shadowRoot) observeRoot(root.shadowRoot);
       for (const el of root.querySelectorAll('*')) if (el.shadowRoot) observeRoot(el.shadowRoot);
     }
   }

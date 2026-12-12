@@ -1,22 +1,22 @@
 {
   "name": "antigravity-zh-cn",
-  "version": "1.1.5",
-  "tag": "v1.1.5",
-  "testedAppVersion": "2.39.0",
+  "version": "1.2.0",
+  "tag": "v1.2.0",
+  "testedAppVersion": "2.40.0",
   "files": {
     "agzh.ps1": "a42f59b194c8033214b0f1330cb0c957b66777b596c1b0e0ec0c8d9ca68c3dff",
     "patcher.js": "9ee2f99dede10d8bf277397fe9962a8e93612063e51511b7d2cf1a05682a34cc",
-    "theme/base.css": "4d12486454903fcf46f1c5e9e0f88785b33cff7c987511a2ed760deac7304f2d",
-    "theme/build.js": "e71fde8e118172b0cc6b29dae91782743afc7fd3d00b2425f54fadc3bb2a3d81",
+    "theme/base.css": "075c49241462ec8dfa82ce8424b71d3a3a516088e138ca182c8146bf59708c5c",
+    "theme/build.js": "1be21bb6c2d96b39893ffb2141b61f76c9bb53530c33c4079ae7f364ca96e0d5",
     "theme/color.js": "68cfe370ef0b5c02033ff7bcb0b422f7c78a2e7a669d19d608e483365af4f616",
-    "theme/palettes.json": "3704c3b15df0c466827b102c8c405461ea579e3cf476ca4b41102adaa8b268f1",
-    "theme/panel.js": "26ad98584c88117bc4165d57986a87fdb0b6124d8f6000255d5f7632b18d2731",
-    "theme/runtime.js": "43ed9293d4fdd56778983644553bf91836431aec89727a52c06f353bbe393b86",
-    "theme/skin.css": "6bd88a72034a5ee7b16b10ab705435fa869e6eda23dddea24ab7e7cc55bf28ec",
-    "theme/tokens.js": "43d31f20bc14645a3d5b71e662b1abd0ed113bce1f3b9ae5fb74624ca6cc02b5",
-    "zh-cn/dict.json": "7b1dae309bb09729423a563b210288a80b03c81986a6ff16b2f0890d66ccb507",
+    "theme/palettes.json": "d77bdcbe5c7398f6aa98ea24dac2d2061ea475645595c4cb1ff43025d4434b9b",
+    "theme/panel.js": "3a4c20037de55874582821bbc849dcc6ec76270e3445fbd378ad321dd40a9c70",
+    "theme/runtime.js": "46e345a2137284e09d8b5deca760587f815ca63769a092da85e7d36fc9a7ece5",
+    "theme/skin.css": "f4f6fe655490e2c088739993b950ec16f5f11b87a073636d1f31a4bb4aaa6372",
+    "theme/tokens.js": "3a526ddd5b33fc19838e19a84d563556d3ea8ccb86a480477cc2f8755f4d5127",
+    "zh-cn/dict.json": "9353dadec2b79154981883442fc4716da7cbe5d450e9926b2226f224ca7d5f3f",
     "zh-cn/hook.js": "5baf633143190aa5cc593337a7eb258e329822b9a37578bc6055db838900a97c",
-    "zh-cn/shell.js": "27d55266fef146d3c81590ed32455011d185e99d9c37b0348093c7140da69f57",
-    "zh-cn/translator.js": "f8705a0ec48b210b3118862e2b7747d81cb275c2097651e0010fef53d33db190"
+    "zh-cn/shell.js": "5b2fe847413954e1b44767ae93366f6c75ea0335af7c67aa54cd2f9d6148df55",
+    "zh-cn/translator.js": "f12898b6a8b8bc0a20e81cad689e101f22bdacc51a7c6ba5de41b2c46fdac315"
   }
 }

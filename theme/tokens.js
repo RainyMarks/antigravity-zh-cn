@@ -31,11 +31,10 @@ const ONYX = {
   dark: {
     shell: [0.04, 0.046], // 墨色混入背景的比例 → 外壳 / 侧栏
     card: [0.048, 0.066], // → 卡片 / 玻璃面板
-    onyx: { frame: [0.024, 0.03], well: [0.04, 0.046], raised: [0.056, 0.07], selected: [0.096, 0.11], key: [0.114, 0.13] },
+    onyx: { frame: [0.024, 0.03], well: [0.04, 0.046], raised: [0.056, 0.07], key: [0.114, 0.13] },
     text: { secondary: [0.73, 0.91], muted: [0.51, 0.65], placeholder: [0.37, 0.52] }, // 前景混入背景的比例
     overlay: {
       '--sidebar-secondary': [0.09, 0.135],
-      '--sidebar-muted': [0.048, 0.08],
       '--secondary': [0.075, 0.115],
       '--muted': [0.042, 0.068],
       '--card-border': [0.08, 0.13],
@@ -54,11 +53,9 @@ const ONYX = {
     cardWhite: 0.7, // 卡片 = 背景 30% + 白色 70%
     onyx: { frame: [0.024, 0.048] },
     well: 0.055,
-    selected: [0.065, 0.1], // 选中行 = 前景混入侧栏
     text: { secondary: [0.78, 0.88], muted: [0.57, 0.7], placeholder: [0.45, 0.57] },
     overlay: {
       '--sidebar-secondary': [0.075, 0.115],
-      '--sidebar-muted': [0.042, 0.07],
       '--secondary': [0.06, 0.095],
       '--muted': [0.038, 0.06],
       '--card-border': [0.07, 0.12],
@@ -106,7 +103,7 @@ function validateTheme(t) {
 
 // 各层文字的最低对比度 [默认, 高对比度]，在背景、侧栏、卡片上都要满足（WCAG AA 正文为 4.5）。
 // onyx 的固定混合比例是为纯黑/纯白底设计的；配色的底色和前景色更柔和时，按目标对比度加深。
-const TEXT_TARGETS = { secondary: [7, 10], muted: [4.6, 6.5], placeholder: [3.1, 4.6] };
+const TEXT_TARGETS = { secondary: [7, 10], muted: [5, 7], placeholder: [4.5, 6] };
 
 /** 在两个候选色中选出与 bg 对比度更高的一个。 */
 const pickReadable = (bg, candidates) =>
@@ -179,12 +176,15 @@ function deriveLevel(theme, level) {
     set('--onyx-frame', strong('card') ? card : C.mix(ink, bg, pick(P.onyx.frame)));
     set('--onyx-well', C.withAlpha(ink, P.well));
     set('--onyx-raised', card);
-    set('--onyx-selected', C.mix(fg, shell, pick(P.selected)));
     set('--onyx-key', card);
   }
 
-  // 文字层级：次要、弱化、占位
-  const surfaces = [bg, shell, card];
+  // 用主色调和选中行与悬停底色。侧栏悬停操作区的遮罩也会使用 --onyx-selected。
+  const selectionAlpha = capAlpha(primary, [shell], pick(dark ? [0.115, 0.15] : [0.085, 0.12]), [[fg, pick([7.5, 10.5])]]);
+  const selected = C.mix(primary, shell, selectionAlpha);
+  set('--onyx-selected', selected);
+  // 文字覆盖菜单、输入框以及选中行里的时间和状态。
+  const surfaces = [bg, shell, card, selected, t['--onyx-raised']];
   const tier = (name) => C.mix(fg, bg, solveMix(fg, bg, surfaces, pick(TEXT_TARGETS[name]), pick(P.text[name])));
   const secondaryFg = tier('secondary');
   set('--secondary-foreground', secondaryFg);
@@ -193,6 +193,7 @@ function deriveLevel(theme, level) {
 
   // 半透明层：悬停、选中、边框
   for (const [name, pair] of Object.entries(P.overlay)) set(name, C.withAlpha(ink, pick(pair)));
+  set('--sidebar-muted', C.withAlpha(primary, pick(dark ? [0.075, 0.105] : [0.055, 0.08])));
   if (!dark) set('--glass-highlight', '#FFFFFF');
   if (strong('border')) set('--border', strong('border'));
   if (strong('cardBorder')) {
@@ -217,34 +218,30 @@ function deriveLevel(theme, level) {
 // 设计值，均为不透明度（0–1）；成对的是 [默认, 高对比度]。
 const FX = {
   dark: {
-    stage: [0.32, 0.28], // 舞台区（首页）两团光晕：[主色, 第二色]；实际浓度通常由对比度封顶决定
-    ambient: [0.1, 0.1], // 对话区、侧栏背后的两团光晕：[主色, 第二色]
-    glowShadow: 0.42, // 输入框、发送按钮、选中指示条下方的同色投影
-    edge: [0.22, 0.32], // 亮边：主色与前景色各半
-    edgeStrong: [0.6, 0.75], // 聚焦时的亮边、流光描边最亮的一端
-    halo: 0.16, // 聚焦光环
-    tint: [0.15, 0.04], // 选中行、用户气泡的强调色调：渐变的起点和终点
-    sheen: 0.045, // 卡片和输入框顶部的微光（前景色）
+    stage: [0.17, 0.12], // 首页主色与辅色
+    ambient: [0.045, 0.035],
+    glowShadow: 0.24,
+    edge: [0.15, 0.35],
+    edgeStrong: [0.68, 0.9],
+    halo: 0.12,
+    tint: [0.09, 0.035],
+    sheen: 0.024,
     highlight: 0.28, // 发送按钮顶部的高光（白色）
-    grid: 0.07, // 首页点阵（前景色）
-    shadow: 0.55, // 浮层投影（黑色）
-    shadowSoft: 0.28,
-    inner: 0.3, // 输入框内凹阴影
+    shadow: 0.42,
+    shadowSoft: 0.22,
   },
   light: {
-    stage: [0.18, 0.16],
-    ambient: [0.05, 0.05],
-    glowShadow: 0.32,
-    edge: [0.2, 0.3],
-    edgeStrong: [0.55, 0.7],
-    halo: 0.14,
-    tint: [0.1, 0.03],
+    stage: [0.12, 0.09],
+    ambient: [0.03, 0.025],
+    glowShadow: 0.19,
+    edge: [0.16, 0.34],
+    edgeStrong: [0.67, 0.88],
+    halo: 0.1,
+    tint: [0.07, 0.025],
     sheen: 0.7, // 白色微光
     highlight: 0.32,
-    grid: 0.09,
     shadow: 0.16, // 浅色界面的投影用压暗的主色，带一点配色的色调
     shadowSoft: 0.07,
-    inner: 0.02,
   },
 };
 
@@ -253,12 +250,12 @@ const FX = {
 //   stage   首页顶部这类几乎没有正文的区域：正文 ≥ 7（高对比度 10）、次要文字 ≥ 4.5、弱化文字 ≥ 3；
 //   tint    选中行、用户气泡的强调色调：上面是标题和用户的消息，正文 ≥ 7（高对比度 10）、次要文字 ≥ 4.5；
 //   surface 卡片顶部的微光：卡片上什么文字都可能有，各级文字的标准与普通底色相同。
-// 侧栏的弱化文字在外壳底色上本来就没有余量，所以侧栏背后只加细颗粒、不加光晕。值为 [默认, 高对比度]。
+// 值为 [默认, 高对比度]。
 const GLOW_ZONES = {
   ambient: { foreground: [7, 7], secondary: [7, 10], muted: [4.5, 6.5] },
   stage: { foreground: [7, 10], secondary: [4.5, 4.5], muted: [3, 3] },
-  tint: { foreground: [7, 10], secondary: [4.5, 4.5] },
-  surface: { foreground: [7, 7], secondary: [7, 10], muted: [4.5, 6.5], placeholder: [3, 4.5] },
+  tint: { foreground: [7, 10], secondary: [4.5, 4.5], muted: [4.5, 6.5] },
+  surface: { foreground: [7, 7], secondary: [7, 10], muted: [4.5, 6.5], placeholder: [4.5, 6] },
 };
 const ZONE_TEXT = {
   foreground: '--foreground',
@@ -351,11 +348,9 @@ function deriveFx(theme, level, tokens) {
   const sheenColor = dark ? fg : C.parse('#FFFFFF');
   set('--agzh-sheen', alpha(sheenColor, capAlpha(sheenColor, [tok('--card')], F.sheen, req('surface'))));
   set('--agzh-highlight', alpha('#FFFFFF', F.highlight));
-  set('--agzh-grid', alpha(fg, F.grid));
   const shadowBase = dark ? C.parse('#000000') : C.mixOklab(primary, '#0A0A0C', 0.35);
   set('--agzh-shadow', alpha(shadowBase, F.shadow));
   set('--agzh-shadow-soft', alpha(shadowBase, F.shadowSoft));
-  set('--agzh-inner', alpha(dark ? '#000000' : '#0A0A0C', F.inner));
 
   // 发送按钮：主色 → 第二色的渐变，按钮上的图标在整条渐变上都清晰
   set('--agzh-accent-2', gradientPartner(glow, primary, tok('--primary-foreground'), 4.5));

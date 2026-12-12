@@ -249,10 +249,13 @@ function start(env) {
     if (!sameSettings(prev, settings) || stored !== wasStored) emit();
   }
 
+  let previousMode = currentMode();
   function onModeMaybeChanged() {
     const before = doc.documentElement && doc.documentElement.getAttribute('data-agzh-theme');
     apply();
-    if ((before || null) !== activeId()) {
+    const nextMode = currentMode();
+    if ((before || null) !== activeId() || previousMode !== nextMode) {
+      previousMode = nextMode;
       syncChromeSoon();
       emit();
     }
