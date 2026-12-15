@@ -13,7 +13,7 @@ import path from 'node:path';
 import https from 'node:https';
 import { execFileSync } from 'node:child_process';
 import { connect } from './cdp.mjs';
-import { WORK } from './lib.mjs';
+import { WORK, bundleAssets } from './lib.mjs';
 
 const get = (url) =>
   new Promise((resolve, reject) => {
@@ -66,14 +66,20 @@ async function findUi() {
 const { origin, version } = await findUi();
 fs.mkdirSync(WORK, { recursive: true });
 const html = (await get(origin + '/')).toString('utf8');
-const files = [
-  ...[...html.matchAll(/<script[^>]+src="(\/[^"]+\.js)"/g)].map((m) => m[1]),
-  ...[...html.matchAll(/<link[^>]+href="(\/[^"]+\.css)"/g)].map((m) => m[1]),
-];
-for (const f of files) {
+const files = bundleAssets(html);
+for (const [name, f] of files) {
   const buf = await get(origin + f);
-  fs.writeFileSync(path.join(WORK, path.basename(f)), buf);
-  console.log(`${f} -> .work/${path.basename(f)} (${(buf.length / 1048576).toFixed(1)} MB)`);
+  fs.writeFileSync(path.join(WORK, name), buf);
+  console.log(`.work/${name} (${(buf.length / 1048576).toFixed(1)} MB)`);
+  if (name === 'main.js' && buf.includes('chrome.i18n.getMessage(') && buf.includes('/i18n/')) {
+    const url = new URL(f, origin);
+    const catalog = url.pathname.replace(/main\.js$/, 'i18n/en.json') + url.search;
+    const body = await get(origin + catalog);
+    const entries = JSON.parse(body);
+    if (!entries || Array.isArray(entries) || !Object.keys(entries).length) throw new Error('Empty English message catalog');
+    fs.writeFileSync(path.join(WORK, 'en.json'), body);
+    console.log('.work/en.json (' + Object.keys(entries).length + ' messages)');
+  }
 }
 fs.writeFileSync(path.join(WORK, 'app-version.txt'), String(version || ''));
 console.log('Antigravity version:', version);

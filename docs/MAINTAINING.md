@@ -43,7 +43,10 @@ npm install          # 仅 tools/extract.mjs 需要 acorn
    `fetch-bundle` 优先通过 DevTools 端口定位界面；Antigravity 2.33 起默认不开该端口，此时改为探测
    `language_server.exe` 监听的本机端口，无需带参数重启 Antigravity。
 
-   `.work/` 已被 git 忽略。`main.js` 是 Google 的代码，**不要提交**。
+   2.41.1 的界面资源网址带有 `?v=` 版本参数，大部分文案通过 `chrome.i18n.getMessage` 引用。
+   `fetch-bundle` 会从同一服务读取对应版本的 `/i18n/en.json`。`extract` 核对消息 ID，展开复数分支，并按显示顺序为参数编号。
+   链接、按钮等控件会将一条消息拆成多个文本节点，翻译时也要检查 `catalog:slot` 片段能否和前后内容连读。
+   手动提取时，将同一版本的 `main.js` 和 `en.json` 放在同一目录。`.work/` 已被 Git 忽略，**不要提交应用资源和原始消息目录**。
 
 3. **收集服务器下发的文字（可选，推荐）**：用已汉化的 Antigravity 把各个界面点一遍（设置、模型菜单、用量、市场……），然后
 

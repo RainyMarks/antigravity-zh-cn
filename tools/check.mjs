@@ -5,13 +5,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { ROOT, loadDict, loadIgnore, placeholders } from './lib.mjs';
+import { ROOT, bundleAssets, catalogStrings, loadDict, loadIgnore, placeholders } from './lib.mjs';
 
 let failures = 0;
 const fail = (msg) => {
   failures++;
   console.error('FAIL', msg);
 };
+
+// ---- UI resource URLs ----------------------------------------------------
+const assets = bundleAssets('<script src="/main.js?v=42"></script><link href="/compiled_tailwind.css?v=12">' +
+  '<script src="/prism_bundle.js"></script><link href="https://example.org/other.css">');
+if (assets.size !== 3 || assets.get('main.js') !== '/main.js?v=42' || assets.get('compiled_tailwind.css') !== '/compiled_tailwind.css?v=12' ||
+    assets.get('prism_bundle.js') !== '/prism_bundle.js') fail('UI assets must retain query strings only on fetch URLs');
+
+const plural = catalogStrings('{COUNT, plural, =0 {No changes} =1 {# change in {FILE}} other {# changes in {FILE}}}');
+if ([...plural].join('|') !== 'No changes|{0} change in {1}|{0} changes in {1}') fail('Catalog plural forms or slots lost');
+const rich = catalogStrings('Open $TITLE$ in $START_LINK$$APP_NAME$ settings$END_LINK$');
+if ([...rich].join('|') !== 'Open {0} in|{0} settings') fail('Catalog link fragments must number each text node separately');
+const slot = catalogStrings('Commit $COUNT$ changes to $BRANCH$', new Set(['BRANCH']));
+if ([...slot].join('|') !== 'Commit {0} changes to') fail('Catalog slots should split adjacent React nodes');
 
 // ---- dictionary ----------------------------------------------------------
 const dict = loadDict();
@@ -33,6 +46,11 @@ for (const k of ignore) if (k in dict.exact || k in dict.templates) fail(`ignore
 const require = createRequire(import.meta.url);
 const shell = require(path.join(ROOT, 'zh-cn', 'shell.js'));
 for (const e of shell) if (!Array.isArray(e) || e.length !== 3 || e.some((x) => typeof x !== 'string')) fail(`shell.js: bad entry ${JSON.stringify(e)}`);
+
+const interpolations = (s) => (s.match(/\$\{[^{}]+\}/g) || []).sort().join('\n');
+for (const [file, before, after] of shell) {
+  if (interpolations(before) !== interpolations(after)) fail('shell.js: changed dynamic values in ' + file + ': ' + before);
+}
 
 // ---- build translator exactly like patcher.js and test it -----------------
 const LS = String.fromCharCode(0x2028), PS = String.fromCharCode(0x2029);
@@ -76,6 +94,21 @@ const cases = [
   ['2 banked resets available', null, '可重置 2 次配额'],
   ['Your quota for Gemini resets at 09:30.', null, 'Gemini 的配额将于 09:30 重置。'],
   ['Message cancelled', null, '已取消发送消息'],
+  ['Refresh plan and quota', null, '刷新套餐和配额'],
+  ['Open image 2 of 5, Settings, 3 more', null, '打开第 2 张图片，共 5 张，Settings，另有 3 张'],
+  ['Are you sure you want to delete the project Settings?', null, '确定要删除项目“Settings”吗？'],
+  ['Searched web for "Settings"', null, '已在网上搜索“Settings”'],
+  ['Yes, allow Downloads in this conversation', null, '是，在此对话中允许 Downloads'],
+  ['1,250 projects', null, '1,250 个项目'],
+  ['3 images', null, '3 张图片'],
+  ['2 accounts', null, '2 个账户'],
+  ['2 on', null, '已启用 2 项'],
+  ['3 tools enabled', null, '已启用 3 个工具'],
+  ['Example project', null, null],
+  ['Unknown account', null, null],
+  ['Gemini Flash Lite', null, null],
+  ['Model unavailable, retrying in 3s (attempt 2/5)', null, '模型不可用，将在 3 秒后重试（第 2/5 次）'],
+  ['Message pending. 2 messages pending. Sends after the current step.', null, '有 2 条消息待发送，将在当前步骤结束后发出。'],
   ['Moved queued message to position 2 of 4', null, '已将排队消息移至第 2 位，共 4 条'],
   ['2 agents are working quietly in the background. Anything that needs your input will show up here.', null, '2 个智能体正在后台工作。需要你处理的事项会显示在这里。'],
   ['1 agent is working quietly in the background. Anything that needs your input will show up here.', null, '1 个智能体正在后台工作。需要你处理的事项会显示在这里。'],

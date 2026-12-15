@@ -51,6 +51,9 @@
     [/^(\d+) tasks?$/, (_, n) => n + ' 个任务'],
     [/^(\d+) messages?$/, (_, n) => n + ' 条消息'],
     [/^(\d+) models? selected$/, (_, n) => '已选择 ' + n + ' 个模型'],
+    [/^(\d+) on$/, (_, n) => '已启用 ' + n + ' 项'],
+    [/^(\d+) of (\d+)$/, (_, n, total) => '第 ' + n + ' 项，共 ' + total + ' 项'],
+    [/^at (\d{1,2}:\d{2}(?: [AP]M)?)$/, (_, time) => '于 ' + time],
     [/^(\d+) conversations?$/, (_, n) => n + ' 个对话'],
     [/^(\d+) results?$/, (_, n) => n + ' 个结果'],
     [/^(\d+) comments?$/, (_, n) => n + ' 条评论'],
@@ -83,7 +86,24 @@
     'Hey {0}, what should we build today?', 'Hey {0}!', 'Delete side question: {0}', 'Edit side question title: {0}',
     'Your quota for {0} resets at {1}.', 'Your quota for {0} resets on {1}.',
     'Your quota for {0} will reset on {1}. Switch to another available model to continue.',
+    'Select model, current: {0}', 'Switch to {0}', 'Change {0} model, currently {1}',
+    'Change {0} model, currently {1}. {2}', 'Agent: {0}. Change it in the model menu.',
+    'Authenticated as {0}', 'Invited by {0}', 'Joined {0}', 'Declined invite to {0}',
+    'Are you sure you want to delete {0}?', 'Are you sure you want to delete {0}? This action cannot be undone.',
+    'Are you sure you want to delete the project {0}?', 'Are you sure you want to delete the workspace {0}?',
+    'Searched images for "{0}"', 'Searching images for "{0}"', 'Searched web for "{0}"', 'Searching web for "{0}"',
+    'Clicked element "{0}"', 'Clicking element "{0}"', 'Resolved "{0}"', 'Snoozed "{0}"',
+    'Hook will only trigger if the tool name matches {0} or {1}.', 'Hook will only trigger if the tool name matches {0}.',
+    'Hook will only trigger if the tool name starts with {0}.', 'Agent can run {0} at ref {1}',
+    'MCP server {0} requires authentication: sign in to "{1}" in the Accounts section of plugin "{2}"',
+    'Commit {0} file change to {1}', 'Commit {0} file changes to {1}', 'Uploading {0}...',
+    'Project {0} already exists for this combination of folders. Would you like to continue using it or make a new one?',
+    'Project {0} already exists for this folder. Would you like to continue using it or make a new one?',
+    'Successfully imported project: {0} from AI Studio', 'This project was created for the {0} automation.',
+    'Suggested plugin: {0}', 'Managed by plugin {0}', 'Plugins environment: {0}', 'Plugins environment: {0} (Offline)',
   ]);
+  // 短计数模板要区分 “3 projects” 和未翻译的标题 “Example project”。
+  const countLabel = /^\{0\} (?:accounts?|attachments?|comments?|[Cc]onflicts?|images?|invites?|items?|messages?|plugins?|projects?|questions?|references?|results?|tools?|users?|tokens?)(?:\{1\})?$/;
   for (const [en, zh] of TEMPLATES) {
     if (!zh || zh === en) continue;
     const parts = norm(en).split(/(\{\d+\})/);
@@ -97,7 +117,8 @@
         // 紧跟在字母后的占位符一般是英文复数后缀 "s"，允许为空。
         const glued = i > 0 && /[A-Za-z]$/.test(parts[i - 1]);
         if (glued) suffixes.add(order.length);
-        re += glued ? '(.*?)' : '(.+?)';
+        if (i === 1 && countLabel.test(en)) re += '([0-9]+(?:[,.][0-9]+)*[KMB]?)';
+        else re += glued ? '(.*?)' : '(.+?)';
         order.push(+m[1]);
       } else {
         re += escapeRe(p);
@@ -106,11 +127,13 @@
     });
     if (lit.replace(/[^A-Za-z]/g, '').length < 3) continue;
     try {
-      tpls.push({ re: new RegExp(re + '$', 's'), lit, order, zh, suffixes, literal: literalArgs.has(en) });
+      const specificity = en.replace(/\{\d+\}/g, '').length;
+      const literal = literalArgs.has(en) || en.startsWith('Yes, ') || /^Open (?:image|video) \{0\} of /.test(en);
+      tpls.push({ re: new RegExp(re + '$', 's'), lit, order, zh, suffixes, literal, specificity });
     } catch (e) {}
   }
-  // 字面量更长（更具体）的模板优先。
-  tpls.sort((a, b) => b.lit.length - a.lit.length);
+  // 比较全部固定文字，让包含更多限定词的模板优先。最长片段仅用于快速排除。
+  tpls.sort((a, b) => b.specificity - a.specificity || a.order.length - b.order.length || b.lit.length - a.lit.length);
 
   const miss = new Set();
   function translateCore(t) {
@@ -205,7 +228,7 @@
   const SKIP_TEXT = [
     'pre', 'code', 'kbd', 'samp', 'textarea', 'script', 'style', 'noscript', 'svg', 'math', 'webview', 'iframe',
     '[contenteditable=""]', '[contenteditable="true"]', '[contenteditable="plaintext-only"]', '[data-lexical-editor]',
-    USER_CONTENT, '.katex', '.font-mono',
+    USER_CONTENT, '.katex', '.font-mono', '.google-symbols',
   ].join(',');
   const SKIP_ATTR = USER_CONTENT + ',pre,code,kbd,samp';
   const ATTRS = ['title', 'placeholder', 'aria-label', 'aria-description', 'aria-placeholder', 'data-tooltip-content', 'data-tooltip'];

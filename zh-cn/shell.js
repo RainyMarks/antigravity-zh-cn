@@ -52,6 +52,55 @@ module.exports = [
   ['dist/ipcHandlers.js', "title: 'Open workspaces',", "title: '打开多个工作区',"],
   ['dist/ipcHandlers.js', "title: 'Select Download Folder',", "title: '选择下载文件夹',"],
 
+  // ---- deviceChooser.js：设备选择 ----
+  ['dist/deviceChooser.js', "hid: 'HID device',", "hid: 'HID 设备',"],
+  ['dist/deviceChooser.js', "usb: 'USB device',", "usb: 'USB 设备',"],
+  ['dist/deviceChooser.js', "serial: 'serial port',", "serial: '串口',"],
+  ['dist/deviceChooser.js', "'Unknown device'", "'未知设备'"],
+  ['dist/deviceChooser.js', "title: 'Connect a device',", "title: '连接设备',"],
+  ['dist/deviceChooser.js', 'message: `${origin} wants to connect to a ${KIND_NOUNS[kind]}`,', 'message: `${origin} 想要连接${KIND_NOUNS[kind]}`,'],
+  ['dist/deviceChooser.js', "'Select a device:'", "'请选择设备：'"],
+  ['dist/deviceChooser.js', "'No compatible devices found.'", "'未找到兼容的设备。'"],
+  ['dist/deviceChooser.js', "buttons: [...snapshot.map(({ label }) => label), 'Cancel']", "buttons: [...snapshot.map(({ label }) => label), '取消']"],
+
+  // ---- webauthn.js：通行密钥账户 ----
+  ['dist/webauthn.js', 'return `Account ${index + 1}`;', 'return `账户 ${index + 1}`;'],
+  ['dist/webauthn.js', "details.relyingPartyId || 'this site'", "details.relyingPartyId || '此网站'"],
+  ['dist/webauthn.js', "title: 'Choose a Passkey',", "title: '选择通行密钥',"],
+  ['dist/webauthn.js', 'message: `Sign in to ${rpLabel}`,', 'message: `登录 ${rpLabel}`,'],
+  ['dist/webauthn.js', "detail: 'Select a passkey account to continue:',", "detail: '请选择通行密钥对应的账户以继续：',"],
+  ['dist/webauthn.js', "buttons: [...accountLabels, 'Cancel']", "buttons: [...accountLabels, '取消']"],
+
+  // ---- cablev2.js：跨设备通行密钥 ----
+  ['dist/cablev2.js', '<html lang="en">', '<html lang="zh-CN">'],
+  ['dist/cablev2.js', '<title>Passkeys</title>', '<title>通行密钥</title>'],
+  ['dist/cablev2.js', '<h1 class="sheet-title">Passkeys</h1>', '<h1 class="sheet-title">通行密钥</h1>'],
+  ['dist/cablev2.js', 'Use your phone or tablet', '使用手机或平板电脑'],
+  ['dist/cablev2.js', 'Scan this QR code with the camera on the device that has your passkey for ${safeRpId}', '请使用保存了 ${safeRpId} 通行密钥的设备扫描此二维码'],
+  ['dist/cablev2.js', 'onclick="window.close()">Cancel</button>', 'onclick="window.close()">取消</button>'],
+  ['dist/cablev2.js', "title: 'Passkeys',", "title: '通行密钥',"],
+  ['dist/cablev2.js', "updateStatus('Connecting to your device…')", "updateStatus('正在连接你的设备…')"],
+  ['dist/cablev2.js', "updateStatus('Verify on your device to continue…')", "updateStatus('请在设备上完成验证以继续…')"],
+
+  // ---- webviewPopupSecurity.js：连接信息 ----
+  ['dist/webviewPopupSecurity.js', "label: 'Connection info…',", "label: '连接信息…',"],
+  ['dist/webviewPopupSecurity.js', "title: 'Connection info',", "title: '连接信息',"],
+  ['dist/webviewPopupSecurity.js', "buttons: ['OK'],", "buttons: ['确定'],"],
+  ['dist/webviewPopupSecurity.js', "'This page'", "'此页面'"],
+  ['dist/webviewPopupSecurity.js', "'Your connection to this site is not secure'", "'你与此网站的连接不安全'"],
+  ['dist/webviewPopupSecurity.js', "'You should not enter any sensitive information on this site (for ' +\n        'example, passwords or credit cards), because it could be stolen by ' +\n        'attackers.'", "'请勿在此网站输入密码、信用卡信息等敏感信息，以免被攻击者窃取。'"],
+  ['dist/webviewPopupSecurity.js', "'Connection is secure'", "'连接安全'"],
+  ['dist/webviewPopupSecurity.js', "'Your information (for example, passwords or credit card numbers) is ' +\n            'private when it is sent to this site.'", "'你的信息（例如密码或信用卡号）在发送到此网站时会受到保护。'"],
+  ['dist/webviewPopupSecurity.js', "'Connection security information is not available for this page'", "'无法获取此页面的连接安全信息'"],
+  ['dist/webviewPopupSecurity.js', "new Date(ms).toLocaleString() : 'unknown'", "new Date(ms).toLocaleString() : '未知'"],
+  ['dist/webviewPopupSecurity.js', "'Certificate is valid' : 'Certificate details'", "'证书有效' : '证书详情'"],
+  ['dist/webviewPopupSecurity.js', '`Error: ${state.certificateError}`', '`错误：${state.certificateError}`'],
+  ['dist/webviewPopupSecurity.js', '`Issued to: ${certificate.subjectName}`', '`颁发给：${certificate.subjectName}`'],
+  ['dist/webviewPopupSecurity.js', '`Issued by: ${certificate.issuer}`', '`颁发机构：${certificate.issuer}`'],
+  ['dist/webviewPopupSecurity.js', '`Valid from: ${formatDate(certificate.validFromMs)}`', '`生效时间：${formatDate(certificate.validFromMs)}`'],
+  ['dist/webviewPopupSecurity.js', '`Valid until: ${formatDate(certificate.validToMs)}`', '`到期时间：${formatDate(certificate.validToMs)}`'],
+  ['dist/webviewPopupSecurity.js', '`Protocol: ${certificate.protocol}`', '`协议：${certificate.protocol}`'],
+
   // ---- wsl.js ----
   ['dist/wsl.js', 'error: `This folder belongs to the WSL distro "${unc[1]}", but this window is connected to "${distro}".`,', 'error: `该文件夹属于 WSL 发行版“${unc[1]}”，但当前窗口连接的是“${distro}”。`,'],
   ['dist/wsl.js', "warning: 'This folder is on the Windows filesystem. Accessing it from WSL (via /mnt) can be slow — for best performance keep projects inside the WSL filesystem.',", "warning: '该文件夹位于 Windows 文件系统中。从 WSL（通过 /mnt）访问可能较慢，为获得最佳性能，请将项目放在 WSL 文件系统内。',"],

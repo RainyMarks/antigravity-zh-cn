@@ -1,8 +1,8 @@
 {
   "name": "antigravity-zh-cn",
-  "version": "1.2.0",
-  "tag": "v1.2.0",
-  "testedAppVersion": "2.40.0",
+  "version": "1.2.1",
+  "tag": "v1.2.1",
+  "testedAppVersion": "2.41.1",
   "files": {
     "agzh.ps1": "a42f59b194c8033214b0f1330cb0c957b66777b596c1b0e0ec0c8d9ca68c3dff",
     "patcher.js": "9ee2f99dede10d8bf277397fe9962a8e93612063e51511b7d2cf1a05682a34cc",
@@ -14,9 +14,9 @@
     "theme/runtime.js": "46e345a2137284e09d8b5deca760587f815ca63769a092da85e7d36fc9a7ece5",
     "theme/skin.css": "f4f6fe655490e2c088739993b950ec16f5f11b87a073636d1f31a4bb4aaa6372",
     "theme/tokens.js": "3a526ddd5b33fc19838e19a84d563556d3ea8ccb86a480477cc2f8755f4d5127",
-    "zh-cn/dict.json": "9353dadec2b79154981883442fc4716da7cbe5d450e9926b2226f224ca7d5f3f",
+    "zh-cn/dict.json": "105ec512bc61a9677cbb2f5dfd2b593b033c79becaadb416e2f633719f5fd901",
     "zh-cn/hook.js": "5baf633143190aa5cc593337a7eb258e329822b9a37578bc6055db838900a97c",
-    "zh-cn/shell.js": "5b2fe847413954e1b44767ae93366f6c75ea0335af7c67aa54cd2f9d6148df55",
-    "zh-cn/translator.js": "f12898b6a8b8bc0a20e81cad689e101f22bdacc51a7c6ba5de41b2c46fdac315"
+    "zh-cn/shell.js": "036f301dd125ae15ce621ec42f8f720470f4f7ae21b2f7d508cfdf4e2d0a25b8",
+    "zh-cn/translator.js": "bb912270a3aa3590fe81d1cfdb5a8ee930a52f528a3738e84bb5401394b72165"
   }
 }

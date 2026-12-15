@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as acorn from 'acorn';
 import * as walk from 'acorn-walk';
-import { WORK, knownKeys, writeJson, norm } from './lib.mjs';
+import { WORK, catalogStrings, knownKeys, writeJson, norm } from './lib.mjs';
 
 const src = process.argv[2] || path.join(WORK, 'main.js');
 const code = fs.readFileSync(src, 'utf8');
@@ -31,6 +31,7 @@ const UI_KEYS = new Set([
 ]);
 
 const out = new Map();
+const messageSlots = new Map();
 const add = (s, cat) => {
   if (typeof s !== 'string') return;
   if (!out.has(s)) out.set(s, new Set());
@@ -77,6 +78,20 @@ walk.full(ast, (node) => {
   if (node.type === 'CallExpression') {
     const c = node.callee;
     const pname = c.type === 'MemberExpression' && !c.computed ? c.property.name : null;
+    if (pname === 'getMessage' && c.object?.property?.name === 'i18n') {
+      // Rich text uses slot("projectName") etc. React renders the supplied
+      // component separately, so also extract the surrounding text nodes.
+      const [id, args] = node.arguments;
+      if (id?.type === 'Literal' && args?.type === 'ArrayExpression') {
+        const slots = new Set();
+        args.elements.forEach((arg, i) => {
+          if (arg?.type === 'CallExpression' && arg.arguments.length === 1 && typeof arg.arguments[0]?.value === 'string') {
+            slots.add('$' + (i + 1));
+          }
+        });
+        if (slots.size) messageSlots.set(id.value, slots);
+      }
+    }
     if (pname === 'createElement' || pname === 'jsx' || pname === 'jsxs') {
       for (const arg of node.arguments.slice(2)) collect(arg, 'child');
       const props = node.arguments[1];
@@ -196,6 +211,26 @@ for (const [raw, cats] of out) {
     if (c.every((x) => x.startsWith('concat')) && !/^[A-Z{]/.test(t)) continue;
   }
   rows.push({ s: t, c: c.sort() });
+}
+// Catalog entries are already UI strings. Include lowercase labels and ICU
+// variants even when the heuristics for ordinary JS literals would skip them.
+if (code.includes('chrome.i18n.getMessage(') && code.includes('/i18n/')) {
+  const catalog = JSON.parse(fs.readFileSync(path.join(path.dirname(src), 'en.json'), 'utf8'));
+  const ids = new Set([...code.matchAll(/chrome\.i18n\.getMessage\(["'](\d+)["']/g)].map((m) => m[1]));
+  if (!ids.size) throw new Error('No static message IDs found in ' + src);
+  for (const id of ids) {
+    if (typeof catalog[id]?.message !== 'string') throw new Error('Missing English catalog entry ' + id);
+  }
+  for (const [id, entry] of Object.entries(catalog)) {
+    if (typeof entry?.message !== 'string') throw new Error('Invalid English catalog entry ' + id);
+    for (const s of catalogStrings(entry.message)) rows.push({ s, c: ['catalog'] });
+    const slots = messageSlots.get(id);
+    if (slots) {
+      const names = Object.keys(entry.placeholders || {}).filter((k) => slots.has(entry.placeholders[k].content));
+      for (const s of catalogStrings(entry.message, new Set(names))) rows.push({ s, c: ['catalog:slot'] });
+    }
+  }
+  console.log(`catalog: ${ids.size} referenced IDs verified, ${Object.keys(catalog).length} entries scanned`);
 }
 const merged = new Map();
 for (const r of rows) {
