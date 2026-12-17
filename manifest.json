@@ -1,8 +1,8 @@
 {
   "name": "antigravity-zh-cn",
-  "version": "1.2.1",
-  "tag": "v1.2.1",
-  "testedAppVersion": "2.41.1",
+  "version": "1.2.2",
+  "tag": "v1.2.2",
+  "testedAppVersion": "2.41.2",
   "files": {
     "agzh.ps1": "a42f59b194c8033214b0f1330cb0c957b66777b596c1b0e0ec0c8d9ca68c3dff",
     "patcher.js": "9ee2f99dede10d8bf277397fe9962a8e93612063e51511b7d2cf1a05682a34cc",
