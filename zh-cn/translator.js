@@ -101,9 +101,40 @@
     'Project {0} already exists for this folder. Would you like to continue using it or make a new one?',
     'Successfully imported project: {0} from AI Studio', 'This project was created for the {0} automation.',
     'Suggested plugin: {0}', 'Managed by plugin {0}', 'Plugins environment: {0}', 'Plugins environment: {0} (Offline)',
+    '{0} (archived)', '{0}, completed', '{0}, live', '{0} connected to this computer.',
+    "{0} can't be controlled by Computer Use. Browser Use is disabled by your organization's administrator.",
+    "{0} can't be controlled by Computer Use. Browser Use isn't available to handle web pages right now.",
+    "{0} can't be controlled by Computer Use. Set up Browser Use in Browser Settings to handle web pages.",
+    'Added {0}, but it failed to start', 'Added with update in {0}', 'Adds {0}', 'Adds {0} · Removes {1}',
+    'Also saved in {0}', "Always allow '{0}'",
+    "Always isn't offered for {0}: it runs as a standalone executable without an app bundle.",
+    'An MCP server with this URL is already configured: {0}.', 'Confirm action in {0}', 'Conversation: {0}',
+    "Couldn't import cookies for {0}. Try again.", 'Delete in {0}', 'Deleted {0}', 'Dismiss {0}',
+    'Failed to update {0}', 'Foreground action in {0}', 'Include {0} in bundle', 'New version {0}',
+    'Open {0} automation details', 'Purchase in {0}', 'Removed with update in {0}', 'Removes {0}',
+    'Retry updating {0}', 'Review setup for {0}', 'Searched {0} for "{1}"', 'Searching {0} for "{1}"',
+    'Send in {0}', 'Setup required to finish updating {0}', 'Share in {0}', 'Signed by {0}',
+    'Unpair {0} ({1})', 'Update {0}', 'Updated {0} to {1}', 'Updated {0}; paused to review changes',
+    'Updated in {0}', 'Updated with {0}', 'Updating {0}',
+    'Imported {0} cookie for {1} from Chrome {2}.', 'Imported {0} cookies for {1} from Chrome {2}.',
+    'Imported {0} cookie for {1} from Chrome {2}. No cookies found for {3} in Chrome.',
+    'Imported {0} cookies for {1} from Chrome {2}. No cookies found for {3} in Chrome.',
+    'Imported {0} cookie for {1} from Chrome.', 'Imported {0} cookies for {1} from Chrome.',
+    'Imported {0} cookie for {1} from Chrome. No cookies found for {2} in Chrome.',
+    'Imported {0} cookies for {1} from Chrome. No cookies found for {2} in Chrome.',
+    "Imported {0} cookie for 1 site; couldn't import {1}.", "Imported {0} cookies for 1 site; couldn't import {1}.",
+    'Imported {0} cookie from Chrome {1} and reloaded {2}.', 'Imported {0} cookies from Chrome {1} and reloaded {2}.',
+    'Imported {0} cookie from Chrome {1}.', 'Imported {0} cookies from Chrome {1}.',
+    'Imported {0} cookie from Chrome and reloaded {1}.', 'Imported {0} cookies from Chrome and reloaded {1}.',
+    "Updated {0} site; couldn't import {1}.", "Updated {0} sites; couldn't import {1}.",
+    'Updated {0} site. No cookies found for {1} in Chrome.', 'Updated {0} sites. No cookies found for {1} in Chrome.',
+    'Your network blocked voice dictation. Ask your admin to allow HTTP/2 to {0} and exempt it from TLS inspection.',
+    'Your network blocked voice dictation. Ask your admin to allow HTTP/2 to {0}.',
+    'Your network blocked voice dictation. Ask your admin to exempt {0} from TLS inspection.',
+    "Your network's proxy blocked voice dictation. Ask your admin to allow connections to {0}.",
   ]);
   // 短计数模板要区分 “3 projects” 和未翻译的标题 “Example project”。
-  const countLabel = /^\{0\} (?:accounts?|attachments?|comments?|[Cc]onflicts?|images?|invites?|items?|messages?|plugins?|projects?|questions?|references?|results?|tools?|users?|tokens?)(?:\{1\})?$/;
+  const countLabel = /^\{0\} (?:accounts?|apps?|attachments?|auto-updated|comments?|[Cc]onflicts?|cookies?|images?|invites?|items?|messages?|plugins?\.?|projects?|questions?|references?|removed|results?|tools?|users?|tokens?)(?:\{1\})?$/;
   for (const [en, zh] of TEMPLATES) {
     if (!zh || zh === en) continue;
     const parts = norm(en).split(/(\{\d+\})/);
