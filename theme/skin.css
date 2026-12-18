@@ -30,21 +30,21 @@
   @media (min-height: 580px) {
     :root[data-agzh-fx]:not([data-agzh-contrast="strong"]) > body[data-agy-theme]:not([data-has-browser-hole="true"]) .agy-home:not(:has([data-testid="plugin-theme-home-wallpaper"])) {
       background-image:
-        radial-gradient(circle clamp(12px, 1.5vw, 23px) at 79% min(15.5%, 149px),
-          color-mix(in srgb, var(--agzh-accent-2) 62%, var(--foreground)) 93%, transparent 100%),
-        radial-gradient(circle 80px at 79% min(15.5%, 149px), var(--agzh-stage-2), transparent),
+        radial-gradient(circle clamp(11px, 1.35vw, 20px) at 79% min(15%, 138px),
+          var(--agzh-orb) 0%, var(--agzh-orb) 72%, transparent 100%),
+        radial-gradient(circle 72px at 79% min(15%, 138px), var(--agzh-orb-glow), transparent 78%),
         var(--agzh-sky);
     }
     :root[data-agzh-fx]:not([data-agzh-contrast="strong"]) > body[data-agy-theme]:not([data-has-browser-hole="true"]) .agy-home:not(:has([data-testid="plugin-theme-home-wallpaper"]))::before {
       content: "";
       position: absolute;
       inset: 0 0 auto;
-      height: min(58%, 560px);
+      height: min(46%, 430px);
       pointer-events: none;
       z-index: -1;
-      background-image: linear-gradient(108deg, var(--primary) 8%, var(--agzh-accent-2) 78%);
-      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cpath opacity='.075' d='M0 57Q70 82 114 117L157 136 198 126 245 140 306 171 344 167 405 189 460 202 516 227 572 220 620 234 686 241 765 220 826 230 877 216 908 220 956 194 1010 182 1060 162 1088 167 1122 148 1170 159 1235 114 1273 120 1348 87 1440 60V400H0Z'/%3E%3Cpath opacity='.09' d='M0 124 71 122 113 152 148 143 190 168 217 166 273 195 310 197 341 210 400 207 467 236 508 239 588 261 641 269 707 293 810 263 893 255 952 239 1008 244 1042 218 1113 196 1168 186 1212 162 1264 157 1290 144 1348 148 1393 118 1440 108V400H0Z'/%3E%3Cpath opacity='.12' d='M0 162Q42 170 84 195L127 189 191 213 236 216 284 243 360 252 414 272 493 279 589 311 726 334 914 290 989 285 1073 265 1125 242 1198 224 1252 198 1309 208 1355 185 1390 184 1440 150V400H0Z'/%3E%3Cpath opacity='.19' d='M0 202 62 222 119 250 151 248 196 268 280 277 359 300 413 328 548 346 641 369 768 351 876 356 1003 324 1096 308 1156 272 1222 266 1284 240 1340 242 1440 200V400H0Z'/%3E%3Cpath opacity='.25' d='M0 259Q166 288 209 318L302 332 376 359 466 400H1040L1103 364 1208 351 1290 315 1371 276 1440 260V400H0Z'/%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath opacity='.33' d='M103 126h152m-42 11h99M1088 121h158m-213 10h131M275 231h99m468 47h146M92 202h72m1078 45h142'/%3E%3Cpath opacity='.64' stroke-width='1.6' d='M277 90q6 -1 10 4q4 -7 10 -8m12 -10q5 -1 8 3q3 -5 9 -6m-7 29q4 -2 7 2q3 -5 8 -5'/%3E%3C/g%3E%3C/svg%3E"),
-        linear-gradient(180deg, transparent 3%, currentColor 32%, currentColor 51%, transparent 100%);
+      background-image: linear-gradient(108deg, var(--agzh-mtn-1) 8%, var(--agzh-mtn-2) 78%);
+      mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 400' preserveAspectRatio='none'%3E%3Cpath opacity='.05' d='M0 57Q70 82 114 117L157 136 198 126 245 140 306 171 344 167 405 189 460 202 516 227 572 220 620 234 686 241 765 220 826 230 877 216 908 220 956 194 1010 182 1060 162 1088 167 1122 148 1170 159 1235 114 1273 120 1348 87 1440 60V400H0Z'/%3E%3Cpath opacity='.07' d='M0 124 71 122 113 152 148 143 190 168 217 166 273 195 310 197 341 210 400 207 467 236 508 239 588 261 641 269 707 293 810 263 893 255 952 239 1008 244 1042 218 1113 196 1168 186 1212 162 1264 157 1290 144 1348 148 1393 118 1440 108V400H0Z'/%3E%3Cpath opacity='.095' d='M0 162Q42 170 84 195L127 189 191 213 236 216 284 243 360 252 414 272 493 279 589 311 726 334 914 290 989 285 1073 265 1125 242 1198 224 1252 198 1309 208 1355 185 1390 184 1440 150V400H0Z'/%3E%3Cpath opacity='.135' d='M0 202 62 222 119 250 151 248 196 268 280 277 359 300 413 328 548 346 641 369 768 351 876 356 1003 324 1096 308 1156 272 1222 266 1284 240 1340 242 1440 200V400H0Z'/%3E%3Cpath opacity='.17' d='M0 259Q166 288 209 318L302 332 376 359 466 400H1040L1103 364 1208 351 1290 315 1371 276 1440 260V400H0Z'/%3E%3Cg fill='none' stroke='black' stroke-linecap='round'%3E%3Cpath opacity='.16' d='M103 126h152m-42 11h99M1088 121h158m-213 10h131M275 231h99m468 47h146M92 202h72m1078 45h142'/%3E%3Cpath opacity='.42' stroke-width='1.5' d='M277 90q6 -1 10 4q4 -7 10 -8m12 -10q5 -1 8 3q3 -5 9 -6m-7 29q4 -2 7 2q3 -5 8 -5'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(180deg, transparent 4%, currentColor 26%, currentColor 44%, transparent 94%);
       mask-size: 100% 100%;
       mask-repeat: no-repeat;
       mask-composite: intersect;
@@ -56,43 +56,44 @@
     :root[data-agzh-fx][data-agzh-daypart="night"] { --agzh-greeting: "夜深了，记得休息"; }
     :root[data-agzh-fx] > body[data-agy-theme]:not([data-has-browser-hole="true"]) .agy-home .home-greeting-title:not(.home-greeting-frosted) {
       color: transparent;
-      background-image: linear-gradient(105deg, var(--foreground) 12%, var(--primary) 76%, var(--agzh-accent-2));
+      background-image: linear-gradient(105deg, var(--foreground) 22%, var(--primary) 78%, var(--agzh-accent-2));
       background-clip: text;
     }
+  }
+  @media (min-height: 680px) {
     :root[data-agzh-fx] > body[data-agy-theme]:not([data-has-browser-hole="true"]) .agy-home:not(:has([data-testid="home-greeting"], [data-testid="plugin-theme-home-wallpaper"]))::after {
       content: var(--agzh-greeting, "");
       position: absolute;
       z-index: -1;
-      top: clamp(86px, 25% - 22px, 224px);
+      top: clamp(72px, 21% - 16px, 196px);
       left: 50%;
       transform: translateX(-50%);
       width: max-content;
       max-width: calc(100% - 36px);
-      font-size: clamp(21px, 1.55vw + 12px, 34px);
+      font-size: clamp(20px, 1.35vw + 11px, 30px);
       font-weight: 550;
       line-height: 1.45;
-      letter-spacing: 0.035em;
+      letter-spacing: 0.03em;
       text-align: center;
       text-wrap: balance;
       color: transparent;
-      background-image: linear-gradient(105deg, var(--foreground) 12%, var(--primary) 76%, var(--agzh-accent-2));
+      background-image: linear-gradient(105deg, var(--foreground) 22%, var(--primary) 78%, var(--agzh-accent-2));
       background-clip: text;
       pointer-events: none;
       user-select: none;
     }
   }
 
-  /* 外框原有的 1px 内边距露出渐变。输入时只提亮一圈，避免同时出现几条粗描边。 */
+  /* 外框原有的 1px 内边距露出极柔描边，聚焦时轻柔提亮，避免常驻亮框晃眼。 */
   :root[data-agzh-fx] > body[data-agy-theme] .surface-composer {
-    background-image: linear-gradient(125deg, var(--agzh-edge-strong), var(--agzh-edge) 35% 69%, var(--agzh-edge-alt));
+    background-image: linear-gradient(125deg, var(--agzh-edge), var(--card-border) 38% 66%, var(--agzh-edge));
     box-shadow:
       0 1px 3px var(--agzh-shadow-soft),
-      0 12px 32px -12px var(--agzh-shadow-soft),
-      0 16px 40px -24px var(--agzh-glow-shadow);
+      0 10px 26px -14px var(--agzh-shadow-soft);
   }
   :root[data-agzh-fx] > body[data-agy-theme] .surface-composer:focus-within {
-    background-image: linear-gradient(110deg, var(--primary), var(--agzh-edge-strong), var(--agzh-accent-2));
-    box-shadow: 0 0 0 3px var(--agzh-halo), 0 12px 34px -12px var(--agzh-glow-shadow);
+    background-image: linear-gradient(110deg, var(--agzh-edge-strong), var(--agzh-edge), var(--agzh-edge-alt));
+    box-shadow: 0 0 0 2px var(--agzh-halo), 0 10px 28px -14px var(--agzh-glow-shadow);
   }
   :root[data-agzh-fx] > body[data-agy-theme] .surface-composer > .surface-composer-card,
   :root[data-agzh-fx] > body[data-agy-theme] .surface-composer:focus-within > .surface-composer-card {

@@ -43,9 +43,9 @@ const ONYX = {
       '--glass-highlight': [0.085, 0.12],
     },
     scrim: ['#000000', [0.64, 0.76]],
-    homeGlow: 0.11,
-    selection: 0.4,
-    commentAnchor: 0.24,
+    homeGlow: 0.08,
+    selection: 0.24,
+    commentAnchor: 0.16,
     status: { error: '#DE5555', warning: '#F3C949', link: '#6A9FCB', success: '#7AAE66' },
   },
   light: {
@@ -63,9 +63,9 @@ const ONYX = {
       '--glass-border': [0.065, 0.115],
     },
     scrim: [null, [0.28, 0.38]], // null：用墨色
-    homeGlow: 0.1,
-    selection: 0.34,
-    commentAnchor: 0.2,
+    homeGlow: 0.07,
+    selection: 0.2,
+    commentAnchor: 0.13,
     status: { error: '#F05151', warning: '#AC830B', link: '#1D588E', success: '#58983F' },
   },
 };
@@ -207,8 +207,11 @@ function deriveLevel(theme, level) {
   set('--primary-foreground', primaryFg);
   set('--code-foreground', s.codeForeground ? C.parse(s.codeForeground) : C.mixOklab(secondaryFg, primary, 0.65));
   set('--home-glow', s.homeGlow ? C.parse(s.homeGlow) : C.withAlpha(primary, P.homeGlow));
-  set('--editor-selection-background', C.withAlpha(primary, P.selection));
-  set('--editor-comment-selection-background', C.withAlpha(primary, P.commentAnchor));
+  // 选中高亮按正文最低对比度封顶，避免亮色选区糊住文字或代码注释。
+  const selSurfaces = [bg, card, C.parse(C.format(C.over(t['--secondary'], bg)))];
+  const selAlpha = capAlpha(primary, selSurfaces, P.selection, [[fg, pick([7, 8.5])]]);
+  set('--editor-selection-background', C.withAlpha(primary, selAlpha));
+  set('--editor-comment-selection-background', C.withAlpha(primary, Math.min(P.commentAnchor, selAlpha)));
 
   for (const k of ['link', 'success', 'warning', 'error']) set('--' + k, s[k] ? C.parse(s[k]) : P.status[k]);
   return t;
@@ -218,30 +221,30 @@ function deriveLevel(theme, level) {
 // 设计值，均为不透明度（0–1）；成对的是 [默认, 高对比度]。
 const FX = {
   dark: {
-    stage: [0.17, 0.12], // 首页主色与辅色
-    ambient: [0.045, 0.035],
-    glowShadow: 0.24,
-    edge: [0.15, 0.35],
-    edgeStrong: [0.68, 0.9],
-    halo: 0.12,
-    tint: [0.09, 0.035],
-    sheen: 0.024,
-    highlight: 0.28, // 发送按钮顶部的高光（白色）
-    shadow: 0.42,
-    shadowSoft: 0.22,
+    stage: [0.095, 0.065], // 首页主色与辅色（柔和氛围，不晃眼）
+    ambient: [0.025, 0.018],
+    glowShadow: 0.13,
+    edge: [0.12, 0.28],
+    edgeStrong: [0.42, 0.68],
+    halo: 0.08,
+    tint: [0.06, 0.022],
+    sheen: 0.018,
+    highlight: 0.2, // 发送按钮顶部的高光（白色）
+    shadow: 0.36,
+    shadowSoft: 0.18,
   },
   light: {
-    stage: [0.12, 0.09],
-    ambient: [0.03, 0.025],
-    glowShadow: 0.19,
-    edge: [0.16, 0.34],
-    edgeStrong: [0.67, 0.88],
-    halo: 0.1,
-    tint: [0.07, 0.025],
-    sheen: 0.7, // 白色微光
-    highlight: 0.32,
-    shadow: 0.16, // 浅色界面的投影用压暗的主色，带一点配色的色调
-    shadowSoft: 0.07,
+    stage: [0.065, 0.045],
+    ambient: [0.016, 0.012],
+    glowShadow: 0.1,
+    edge: [0.12, 0.28],
+    edgeStrong: [0.4, 0.65],
+    halo: 0.07,
+    tint: [0.048, 0.018],
+    sheen: 0.55, // 白色微光
+    highlight: 0.24,
+    shadow: 0.12, // 浅色界面的投影用压暗的主色，带一点配色的色调
+    shadowSoft: 0.055,
   },
 };
 
@@ -353,7 +356,16 @@ function deriveFx(theme, level, tokens) {
   set('--agzh-shadow-soft', alpha(shadowBase, F.shadowSoft));
 
   // 发送按钮：主色 → 第二色的渐变，按钮上的图标在整条渐变上都清晰
-  set('--agzh-accent-2', gradientPartner(glow, primary, tok('--primary-foreground'), 4.5));
+  const accent2 = gradientPartner(glow, primary, tok('--primary-foreground'), 4.5);
+  set('--agzh-accent-2', accent2);
+
+  // 首页日月与远山：深色呈清柔淡月、浅色呈淡彩日晕（避免浅色下混入深色文字形成“黑日”），
+  // 山景浓度按淡岚水墨控制，保证即使有文字经过山景区域也清晰可读、不挡字。
+  const orbBase = dark ? C.mix(fg, glow, 0.45) : C.mix(bg, glow, 0.52);
+  set('--agzh-orb', alpha(orbBase, dark ? (level ? 0.24 : 0.46) : level ? 0.16 : 0.26));
+  set('--agzh-orb-glow', alpha(glow, dark ? 0.1 : 0.075));
+  set('--agzh-mtn-1', alpha(primary, dark ? 0.52 : 0.44));
+  set('--agzh-mtn-2', alpha(accent2, dark ? 0.48 : 0.42));
   return t;
 }
 

@@ -143,6 +143,12 @@ export async function runThemeTests(fail) {
         const c = C.contrast(tok['--primary-foreground'], stop);
         expect(c >= 4.5, `${name}: send button icon on its gradient at ${i * 10}% ${c.toFixed(2)} < 4.5`);
       }
+      // Text selection: selected text remains comfortably readable on background, cards, and code blocks.
+      for (const [where, s] of Object.entries({ background: bg, card: tok['--card'], code: codeSurface })) {
+        const selBg = C.format(C.over(tok['--editor-selection-background'], s));
+        const c = C.contrast(tok['--foreground'], selBg);
+        expect(c >= (level ? 8.5 : 7), `${name}: foreground under selection on ${where} ${c.toFixed(2)} < ${level ? 8.5 : 7}`);
+      }
       // Home greeting: gradient text (foreground → primary → accent-2), large text needs 3:1 under the brightest glow.
       for (const g of ['--agzh-stage-1', '--agzh-stage-2']) {
         for (const color of [tok['--foreground'], tok['--primary'], f['--agzh-accent-2']]) {
